@@ -35,7 +35,7 @@ The task workflow (orchestrator → programmer → reviewer) runs **only** when 
 /
   server.js                 # Node server (node:http, node:fs, node:path only)
   package.json              # "type":"module", scripts: start, test
-  opencode.json             # harness config: default_agent "build", `git push *` requires ask
+  opencode.json             # harness config: default_agent "build", `git push *` requires ask, local `deliveries` MCP
   .opencode -> .agents      # symlink so OpenCode finds the harness config in .agents/
   .gitignore                # ignores node_modules/, .DS_Store, and *.env
   AGENTS.md                 # this file
@@ -43,12 +43,17 @@ The task workflow (orchestrator → programmer → reviewer) runs **only** when 
   .agents/
     agents/                 # orchestrator.md, programmer.md, reviewer.md (agent mode + permissions)
     commands/               # next-task.md (one task), run-tasks.md (loop of /next-task)
+    mcp/
+      deliveries/           # local MCP server: server.js, server.test.js, package.json, README.md
     skills/
       project-design/       # design rules, loaded by the programmer when writing HTML/CSS
       code-review/          # review checklist, loaded by the reviewer
-  tasks/                    # one Markdown file per task (T01–T06), each with its acceptance criteria
+  tasks/                    # one Markdown file per task (T01–T07), each with its acceptance criteria
   data/
     lliuraments.json        # single data file
+  docs/
+    captures/
+      lliuraments.png       # browser screenshot of the web page (validation artifact)
   webs/
     index.html              # single page
     styles.css              # all styles
@@ -82,9 +87,15 @@ The task workflow (orchestrator → programmer → reviewer) runs **only** when 
 - No test may modify `data/lliuraments.json`.
 - API tests start `createServer` on port 0 with a temporary data copy and close the server after each test.
 - Nobody runs `npm start` during validation (it never terminates).
+- The `deliveries` MCP has its own tests (sample data, no file I/O): run them with `npm --prefix .agents/mcp/deliveries test`. The root `npm test` does not include them.
 
 ## Language
 
 - All harness files (agents, commands, skills, this AGENTS.md), source code, comments, file/function/variable names, JSON keys, PLAN.md, task files, and commit messages are written in **English**, even when the user writes in Catalan.
-- Only user-facing text displayed on the web and README.md are written in **Catalan**.
+- Only user-facing text displayed on the web and the root README.md are written in **Catalan**.
 - Responses to the user are in the user's language.
+
+# MCPs
+- GitHub MCP: configured globally; the token is read from ~/.secrets/github_token. Never write the token in any file.
+- Playwright MCP: available to inspect, debug and interact with websites.
+- deliveries MCP: local server registered in `opencode.json` (`node .agents/mcp/deliveries/server.js`). Exposes three tools over `data/lliuraments.json`: `list_pending` (optional `group` filter), `add_delivery` (studentId, practiceId, date YYYY-MM-DD), and `remove_delivery` (studentId, practiceId). It validates input and never saves invalid data. Run its tests with `npm --prefix .agents/mcp/deliveries test`.
