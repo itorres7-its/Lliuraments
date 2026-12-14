@@ -74,3 +74,4 @@ Every mutation rewrites `data/lliuraments.json` and returns the updated data. Un
 4:[done] T04 · Mark a delivery — `tasks/T04-mark-delivery.md` (Depends on: T02, T03)
 5:[done] T05 · Lock + undo — `tasks/T05-lock-undo.md` (Depends on: T04)
 6:[done] T06 · Polish for production — `tasks/T06-polish-production.md` (Depends on: T04, T05)
+7:[done] T07 · Filter students by name — `tasks/T07-filter-students-by-name.md` (Depends on: T01)

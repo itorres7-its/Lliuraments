@@ -105,6 +105,27 @@ export function daysText(daysRemaining) {
 }
 
 /**
+ * Filter students by name: returns a NEW array with the students whose `name`
+ * contains `query` as a substring, ignoring case (e.g. "ada" matches
+ * "Ada Lovelace"). An empty or whitespace-only query returns all students
+ * (a shallow copy of the input array); when nothing matches, an empty array
+ * is returned. The input array and the student objects are never mutated.
+ *
+ * @param {Array<{ id: number|string, name: string }>} students
+ * @param {string} query - the search text (trimmed and lowercased internally).
+ * @returns {Array<{ id: number|string, name: string }>} a new array of matches.
+ */
+export function filterStudentsByName(students, query) {
+  const needle = String(query ?? "").trim().toLowerCase();
+  if (!needle) {
+    return students.slice();
+  }
+  return students.filter((student) =>
+    String(student.name ?? "").toLowerCase().includes(needle),
+  );
+}
+
+/**
  * Add a student. Returns a NEW data object with the student appended and an
  * auto-increment id (max existing student id + 1). The input `data` is never
  * mutated.

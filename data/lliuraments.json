@@ -14,11 +14,6 @@
       "id": 3,
       "title": "Project 3: Final app",
       "dueDate": "2026-12-15"
-    },
-    {
-      "id": 4,
-      "title": "Projecte 4",
-      "dueDate": "2026-12-23"
     }
   ],
   "students": [
@@ -46,11 +41,6 @@
       "id": 5,
       "name": "Barbara Liskov",
       "group": "2B"
-    },
-    {
-      "id": 6,
-      "name": "Pere",
-      "group": "2A"
     }
   ],
   "deliveries": [

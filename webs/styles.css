@@ -227,6 +227,18 @@ footer.app-footer {
   font-weight: 600;
 }
 
+/* ---------- Student name search (filters the grid rows) ---------- */
+
+/* The search field sits above the table inside the grid card; the shared
+   .field input styling and the global :focus-visible outline apply. */
+.search-field {
+  margin-bottom: var(--space-3);
+}
+
+.search-field input {
+  max-width: 20rem;
+}
+
 /* ---------- Student management form ---------- */
 
 /* The add/edit form sits below the grid (forms for adding items go last). */

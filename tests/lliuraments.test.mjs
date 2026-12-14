@@ -16,6 +16,7 @@ import {
   deletePractice,
   markDelivery,
   unmarkDelivery,
+  filterStudentsByName,
 } from "../webs/lliuraments.js";
 
 const practice = { id: 1, title: "P1", dueDate: "2026-10-15" };
@@ -382,4 +383,65 @@ test("unmarkDelivery does not mutate the input data", () => {
   assert.notStrictEqual(result, data);
   assert.notStrictEqual(result.deliveries, data.deliveries);
   assert.deepStrictEqual(data, before);
+});
+
+test("filterStudentsByName matches names as a case-insensitive substring", () => {
+  const students = [
+    { id: 1, name: "Ada Lovelace" },
+    { id: 2, name: "Alan Turing" },
+    { id: 3, name: "Grace Hopper" },
+  ];
+
+  // Lowercase query matches a capitalized name.
+  assert.deepStrictEqual(filterStudentsByName(students, "ada"), [students[0]]);
+  // Uppercase query matches a lowercase substring.
+  assert.deepStrictEqual(filterStudentsByName(students, "LOVE"), [students[0]]);
+  // The match is a substring, not a prefix.
+  assert.deepStrictEqual(filterStudentsByName(students, "tu"), [students[1]]);
+  // A query can match several students.
+  assert.deepStrictEqual(filterStudentsByName(students, "a"), [
+    students[0],
+    students[1],
+    students[2],
+  ]);
+});
+
+test("filterStudentsByName returns all students for an empty or whitespace-only query", () => {
+  const students = [
+    { id: 1, name: "Ada Lovelace" },
+    { id: 2, name: "Alan Turing" },
+  ];
+
+  const empty = filterStudentsByName(students, "");
+  const blank = filterStudentsByName(students, "   ");
+
+  // A shallow copy: a new array holding the same student references.
+  assert.notStrictEqual(empty, students);
+  assert.deepStrictEqual(empty, students);
+  assert.strictEqual(empty[0], students[0]);
+  assert.deepStrictEqual(blank, students);
+});
+
+test("filterStudentsByName returns an empty array when no student matches", () => {
+  const students = [
+    { id: 1, name: "Ada Lovelace" },
+    { id: 2, name: "Alan Turing" },
+  ];
+
+  assert.deepStrictEqual(filterStudentsByName(students, "zzz"), []);
+});
+
+test("filterStudentsByName does not mutate the input array or the student objects", () => {
+  const students = [
+    { id: 1, name: "Ada Lovelace" },
+    { id: 2, name: "Alan Turing" },
+  ];
+  const before = structuredClone(students);
+
+  const result = filterStudentsByName(students, "ada");
+
+  // A new array is returned; the input array and its objects are untouched.
+  assert.notStrictEqual(result, students);
+  assert.deepStrictEqual(students, before);
+  assert.strictEqual(result[0], students[0]);
 });

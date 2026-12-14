@@ -10,6 +10,7 @@ import {
   getStudentCounts,
   getPracticeSummary,
   daysText,
+  filterStudentsByName,
 } from "./lliuraments.js";
 
 // User-facing (Catalan) labels for the internal status keys.
@@ -30,6 +31,9 @@ let groupInput;
 let submitButton;
 let studentForm;
 let formStatus;
+
+// The student-name search field (filters the grid rows client-side).
+let searchInput;
 
 let practiceTitleInput;
 let practiceDateInput;
@@ -296,7 +300,11 @@ async function handleMarkDelivery(cell, input) {
   });
 }
 
-/** Redraw the grid table (or a Catalan message) inside the grid card. */
+/**
+ * Redraw the grid table (or a Catalan message) inside the grid card. The
+ * student rows are filtered client-side by the search field; the per-student
+ * summaries and the footer reflect the displayed (filtered) students.
+ */
 function renderGrid(data) {
   const main = document.querySelector("main");
   const wrap = main.querySelector(".table-wrap");
@@ -310,7 +318,13 @@ function renderGrid(data) {
   } else if (data.practices.length === 0 || data.students.length === 0) {
     wrap.appendChild(el("p", "status", "Encara no hi ha dades."));
   } else {
-    wrap.appendChild(buildTable(data));
+    const query = searchInput ? searchInput.value : "";
+    const visibleStudents = filterStudentsByName(data.students, query);
+    if (visibleStudents.length === 0) {
+      wrap.appendChild(el("p", "status", "No s'han trobat alumnes"));
+    } else {
+      wrap.appendChild(buildTable({ ...data, students: visibleStudents }));
+    }
   }
 }
 
@@ -582,9 +596,13 @@ function init() {
   practiceSubmit = document.getElementById("practice-submit");
   practiceFormStatus = document.getElementById("practice-form-status");
 
+  searchInput = document.getElementById("student-search");
+
   main.addEventListener("click", handleRowAction);
   studentForm.addEventListener("submit", handleFormSubmit);
   practiceForm.addEventListener("submit", handlePracticeSubmit);
+  // Every keystroke re-renders the grid with the filtered rows (no reload).
+  searchInput.addEventListener("input", () => renderGrid(currentData));
 
   loadData();
 }
