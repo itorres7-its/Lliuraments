@@ -38,6 +38,7 @@ The task workflow (orchestrator → programmer → reviewer) runs **only** when 
   opencode.json             # harness config: default_agent "build", `git push *` requires ask, local `deliveries` MCP
   .opencode -> .agents      # symlink so OpenCode finds the harness config in .agents/
   .gitignore                # ignores node_modules/, .DS_Store, and *.env
+  .playwright-mcp/          # Playwright MCP runtime output (git-ignored via its own .gitignore)
   AGENTS.md                 # this file
   PLAN.md                   # "## Tasks" section is the source of truth for task order/status
   .agents/
@@ -97,5 +98,6 @@ The task workflow (orchestrator → programmer → reviewer) runs **only** when 
 
 # MCPs
 - GitHub MCP: configured globally; the token is read from ~/.secrets/github_token. Never write the token in any file.
-- Playwright MCP: available to inspect, debug and interact with websites.
+- Playwright MCP: available to inspect, debug and interact with websites. Its runtime output goes to `.playwright-mcp/` (git-ignored).
+- Google MCPs (google-drive, google-sheets, google-docs, google-slides, gmail): configured globally in `~/.config/opencode/opencode.json` as remote servers with OAuth. The client credentials are referenced as `{file:~/.secrets/google-client-id.txt}` and `{file:~/.secrets/google-client-secret.txt}` — never open or copy the contents of files under `~/.secrets`. Scopes: `drive` for Drive/Sheets/Docs/Slides, `gmail.modify` for Gmail. Global permissions: `google-drive_*` and `gmail_*` require ask, with `google-drive_create_file` allowed and `google-drive_share_file`, `google-drive_request_access`, and `gmail_create_filter` denied. Each server needs an interactive OAuth sign-in (via `/mcps`) the first time it is used.
 - deliveries MCP: local server registered in `opencode.json` (`node .agents/mcp/deliveries/server.js`). Exposes three tools over `data/lliuraments.json`: `list_pending` (optional `group` filter), `add_delivery` (studentId, practiceId, date YYYY-MM-DD), and `remove_delivery` (studentId, practiceId). It validates input and never saves invalid data. Run its tests with `npm --prefix .agents/mcp/deliveries test`.
